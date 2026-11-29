@@ -790,6 +790,11 @@ export default interface Constants {
     NITRO:         2;
     NITRO_BASIC:   3;
   };
+  ProfileDynamicFieldTypes: {
+    STRING: 1;
+    NUMBER: 2;
+    MEDIA:  3;
+  };
   ReactionTypes: {
     NORMAL: 0;
     BURST:  1;
