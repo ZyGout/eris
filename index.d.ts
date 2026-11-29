@@ -2343,6 +2343,7 @@ declare namespace Eris {
     value: string;
   }
   interface ModalSubmitInteractionDataComponents {
+    component?: never;
     components: ModalSubmitInteractionDataComponent[];
     type: Constants["ComponentTypes"]["ACTION_ROW"];
   }
@@ -2387,6 +2388,7 @@ declare namespace Eris {
   }
   interface ModalSubmitInteractionDataLabelComponent {
     component: ModalSubmitInteractionDataLabelChildComponent;
+    components?: never;
     id: number;
     type: Constants["ComponentTypes"]["LABEL"];
   }
@@ -2403,6 +2405,8 @@ declare namespace Eris {
     values: string[];
   }
   interface ModalSubmitInteractionDataTextDisplayComponent {
+    component?: never;
+    components?: never;
     id: number;
     type: Constants["ComponentTypes"]["TEXT_DISPLAY"];
   }
