@@ -1662,6 +1662,25 @@ declare namespace Eris {
     topic: string;
   }
 
+  // Lobby
+  interface BulkEditLobbyMemberOptions extends LobbyMemberOptions {
+    id: string;
+    removeMember?: boolean;
+  }
+  interface LobbyInvite {
+    code: string;
+  }
+  interface LobbyMemberOptions {
+    additionalName?: string | null;
+    flags?: number;
+    metadata?: Record<string, string> | null;
+  }
+  interface LobbyOptions {
+    idleTimeoutSeconds?: number;
+    members?: (LobbyMemberOptions & { id: string })[];
+    metadata?: Record<string, string> | null;
+  }
+
   // Member/User
   interface AvatarDecorationData {
     asset: string;
@@ -2644,6 +2663,7 @@ declare namespace Eris {
     addGuildMember(guildID: string, userID: string, accessToken: string, options?: AddGuildMemberOptions): Promise<void>;
     addGuildMemberRole(guildID: string, memberID: string, roleID: string, reason?: string): Promise<void>;
     addInviteTargetUser(inviteID: string, userID: string): Promise<void>;
+    addLobbyMember(lobbyID: string, userID: string, options?: LobbyMemberOptions): Promise<LobbyMember>;
     addMessageReaction(channelID: string, messageID: string, reaction: string): Promise<void>;
     banGuildMember(guildID: string, userID: string, options?: BanMemberOptions): Promise<void>;
     /** @deprecated */
@@ -2652,6 +2672,7 @@ declare namespace Eris {
     bulkBanGuildMembers(guildID: string, options: BulkBanMembersOptions): Promise<BulkBanMembersResponse>;
     bulkEditCommands(commands: ApplicationCommandBulkEditOptions<false>[]): Promise<ApplicationCommand<false>[]>;
     bulkEditGuildCommands(guildID: string, commands: ApplicationCommandBulkEditOptions<true>[]): Promise<ApplicationCommand<true>[]>;
+    bulkEditLobbyMembers(lobbyID: string, members: BulkEditLobbyMemberOptions[]): Promise<LobbyMember[]>;
     bulkRemoveInviteTargetUsers(inviteID: string, userIDs: string[]): Promise<void>;
     closeVoiceConnection(guildID: string): void;
     connect(): Promise<void>;
@@ -2682,6 +2703,8 @@ declare namespace Eris {
     createGuildTemplate(guildID: string, name: string, description?: string | null): Promise<GuildTemplate>;
     createInteractionResponse(interactionID: string, interactionToken: string, options: InteractionOptions & { withResponse: true }, file?: FileContent | FileContent[]): Promise<InteractionCallbackResponse>;
     createInteractionResponse(interactionID: string, interactionToken: string, options: InteractionOptions, file?: FileContent | FileContent[]): Promise<void>;
+    createLobby(options?: LobbyOptions): Promise<Lobby>;
+    createLobbyChannelInvite(lobbyID: string, userID: string): Promise<LobbyInvite>;
     createMessage(channelID: string, content: MessageContent, file?: FileContent | FileContent[]): Promise<Message>;
     createRole(guildID: string, options?: Role | RoleOptions, reason?: string): Promise<Role>;
     createStageInstance(channelID: string, options: StageInstanceOptions): Promise<StageInstance>;
@@ -2706,6 +2729,7 @@ declare namespace Eris {
     deleteGuildSticker(guildID: string, stickerID: string, reason?: string): Promise<void>;
     deleteGuildTemplate(guildID: string, code: string): Promise<GuildTemplate>;
     deleteInvite(inviteID: string, reason?: string): Promise<void>;
+    deleteLobby(lobbyID: string): Promise<void>;
     deleteMessage(channelID: string, messageID: string, reason?: string): Promise<void>;
     deleteMessages(channelID: string, messageIDs: string[], reason?: string): Promise<void>;
     deleteRole(guildID: string, roleID: string, reason?: string): Promise<void>;
@@ -2756,6 +2780,8 @@ declare namespace Eris {
     editGuildWelcomeScreen(guildID: string, options: WelcomeScreenOptions): Promise<WelcomeScreen>;
     editGuildWidget(guildID: string, options: WidgetOptions): Promise<Widget>;
     editInviteTargetUsers(inviteID: string, targetUsers: string[] | Buffer): Promise<void>;
+    editLobby(lobbyID: string, options: LobbyOptions): Promise<Lobby>;
+    editLobbyMessageModerationMetadata(lobbyID: string, messageID: string, metadata: Record<string, string>): Promise<void>;
     editMessage(channelID: string, messageID: string, content: MessageContentEdit): Promise<Message>;
     /** @deprecated */
     editNickname(guildID: string, nick: string, reason?: string): Promise<void>;
@@ -2850,6 +2876,7 @@ declare namespace Eris {
     getInviteTargetUsers(inviteID: string): Promise<string[]>;
     getInviteTargetUsersJobStatus(inviteID: string): Promise<InviteTargetUsersJob>;
     getJoinedPrivateArchivedThreads(channelID: string, options?: GetArchivedThreadsOptions): Promise<ListedChannelThreads<PrivateThreadChannel>>;
+    getLobby(lobbyID: string): Promise<Lobby>;
     getMessage(channelID: string, messageID: string): Promise<Message>;
     getMessageReaction(channelID: string, messageID: string, reaction: string, options?: GetMessageReactionOptions): Promise<User[]>;
     /** @deprecated */
@@ -2923,6 +2950,7 @@ declare namespace Eris {
     removeGroupRecipient(groupID: string, userID: string): Promise<void>;
     removeGuildMemberRole(guildID: string, memberID: string, roleID: string, reason?: string): Promise<void>;
     removeInviteTargetUser(inviteID: string, userID: string): Promise<void>;
+    removeLobbyMember(lobbyID: string, userID: string): Promise<void>;
     removeMessageReaction(channelID: string, messageID: string, reaction: string, userID?: string): Promise<void>;
     removeMessageReactionEmoji(channelID: string, messageID: string, reaction: string): Promise<void>;
     removeMessageReactions(channelID: string, messageID: string): Promise<void>;
@@ -3607,6 +3635,34 @@ declare namespace Eris {
     uses: CT extends "withMetadata" ? number : null;
     constructor(data: BaseData, client: Client);
     delete(reason?: string): Promise<void>;
+  }
+
+  export class Lobby extends Base {
+    applicationID: string;
+    id: string;
+    linkedChannel: AnyGuildChannel | null;
+    members: Collection<LobbyMember>;
+    metadata: Record<string, string> | null;
+    constructor(data: BaseData, client: Client);
+    addMember(userID: string, options?: LobbyMemberOptions): Promise<LobbyMember>;
+    bulkEditMembers(members: BulkEditLobbyMemberOptions[]): Promise<LobbyMember[]>;
+    createChannelInvite(userID: string): Promise<LobbyInvite>;
+    delete(): Promise<void>;
+    edit(options: LobbyOptions): Promise<Lobby>;
+    editMessageModerationMetadata(messageID: string, metadata: Record<string, string>): Promise<void>;
+    removeMember(userID: string): Promise<void>;
+  }
+
+  export class LobbyMember extends Base {
+    additionalName: string | null;
+    flags: number;
+    id: string;
+    lobbyID: string;
+    metadata: Record<string, string> | null;
+    constructor(data: BaseData, client: Client, lobbyID: string);
+    createChannelInvite(): Promise<LobbyInvite>;
+    edit(options: LobbyMemberOptions): Promise<LobbyMember>;
+    remove(): Promise<void>;
   }
 
   export class Member extends Base implements Presence {

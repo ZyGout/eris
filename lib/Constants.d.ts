@@ -542,6 +542,9 @@ export default interface Constants {
     GROUP_DM: 1;
     FRIEND:   2;
   };
+  LobbyMemberFlags: {
+    CAN_LINK_LOBBY: 1;
+  };
   Locales: {
     BULGARIAN:            "bg";
     CZECH:                "cs";
