@@ -30,7 +30,9 @@ const Eris = require("eris");
 // Replace TOKEN with your bot account's token
 const bot = new Eris("Bot TOKEN", {
     intents: [
+        "guilds",
         "guildMessages",
+        "directMessages",
         "messageContent" // Privileged: enable "Message Content Intent" on your application's Bot page first
     ]
 });
