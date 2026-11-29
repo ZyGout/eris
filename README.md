@@ -1,43 +1,27 @@
 Eris [![NPM version](https://img.shields.io/npm/v/@zygout/eris.svg?style=flat-square&color=informational)](https://npmjs.com/package/@zygout/eris)
 ====
 
-A Node.js library for the Discord API, with voice support. A maintained fork of [Eris](https://github.com/abalabahaha/eris).
-
-Features
---------
-
-- The Discord REST API and gateway, with automatic sharding and rate limit handling.
-- Slash commands, context menus, autocomplete, buttons, select menus, modals, and messages made of Components V2.
-- Voice: playing audio through FFmpeg, receiving audio, and the end-to-end encryption (DAVE) Discord requires for calls.
-- Threads and forums, polls, scheduled events, auto moderation, soundboard, monetization and lobbies.
-- Guilds, channels, members, roles and messages cached in `Collection`s.
-- `CommandClient`, for prefix commands with reaction buttons.
-- TypeScript typings included, and a single required dependency (`ws`).
+A Node.js wrapper for interfacing with Discord. Maintained fork of [Eris](https://github.com/abalabahaha/eris).
 
 Installing
 ----------
 
-You will need Node.js 10.4 or newer.
+You will need Node.js 10.4+.
 
 ```
 npm install @zygout/eris
 ```
 
-This also installs the optional packages used for voice. If you don't need voice, leave them out with `--omit=optional`.
+Voice support uses the optional dependencies and [FFmpeg](https://ffmpeg.org). If you don't need voice support, add `--omit=optional`.
 
-Coming from Eris 0.18? Install it under the `eris` name, so `require("eris")` keeps working: `npm install eris@npm:@zygout/eris`. The [0.19.0 release notes](https://github.com/ZyGout/eris/releases/tag/v0.19.0) list the few breaking changes.
+To keep `require("eris")` in an existing bot, install it under the `eris` name:
 
-### Voice
+```
+npm install eris@npm:@zygout/eris
+```
 
-Voice support relies on:
-
-- `@snazzah/davey`, for end-to-end encryption (the DAVE protocol). Discord requires it for voice calls: without it, Discord refuses the connection with close code `4017`.
-- `@stablelib/xchacha20poly1305`, for transport encryption when AES-256-GCM is not available in your Node.js build. `sodium-native` works too.
-- `opusscript`, to encode audio to Opus. `@discordjs/opus` is faster and is used instead when it is installed.
-- [FFmpeg](https://ffmpeg.org) on your `PATH`, to play files that are not already Opus in an Ogg, WebM or DCA container.
-
-Example
--------
+Ping Pong Example
+-----------------
 
 ```js
 const Eris = require("@zygout/eris");
@@ -47,8 +31,7 @@ const bot = new Eris("Bot TOKEN", {
   intents: [
     "guilds",
     "guildMessages",
-    "directMessages",
-    "messageContent", // Privileged: enable "Message Content Intent" on your application's Bot page first
+    "messageContent", // Enable "Message Content Intent" on your application's Bot page first
   ],
 });
 
@@ -71,23 +54,16 @@ bot.on("messageCreate", (msg) => { // When a message is created
 bot.connect(); // Get the bot to connect to Discord
 ```
 
-Without the `messageContent` intent, `msg.content` is empty, except in DMs and in messages that mention your bot. Slash commands don't need it: see [applicationCommands.js](examples/applicationCommands.js).
+More examples can be found in [the examples folder](examples).
 
-More examples are in [the examples folder](examples), including slash commands, components, Components V2 and modals, voice, and sharding.
-
-Documentation
--------------
-
-- [The Eris docs](https://abal.moe/Eris/docs) cover getting started and the API. Newer features are documented in the JSDoc comments of `lib/` and in `index.d.ts`.
-- [The examples folder](examples) shows the common use cases.
-- [The releases page](https://github.com/ZyGout/eris/releases) lists the changes in each version.
-
-Contributing
+Useful Links
 ------------
 
-Report bugs and ask for features in [the issues](https://github.com/ZyGout/eris/issues). Pull requests target the `dev` branch: see [CONTRIBUTING.md](CONTRIBUTING.md).
+- [The Eris docs](https://abal.moe/Eris/docs) have more details and documentation.
+- [The GitHub repo](https://github.com/ZyGout/eris) is where development happens. Report bugs in its [issues](https://github.com/ZyGout/eris/issues).
+- [The NPM package webpage](https://npmjs.com/package/@zygout/eris) is the webpage for the NPM package.
 
 License
 -------
 
-MIT. Refer to the [LICENSE](LICENSE) file.
+Refer to the [LICENSE](LICENSE) file.
