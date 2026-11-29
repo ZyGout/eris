@@ -2867,6 +2867,7 @@ declare namespace Eris {
     emit<K extends keyof ClientEvents>(event: K, ...args: ClientEvents[K]): boolean;
     emit(event: string, ...args: any[]): boolean;
     endPoll(channelID: string, messageID: string): Promise<Message<AnyGuildTextableChannel>>;
+    executeGitHubWebhook(webhookID: string, token: string, event: string, payload: Record<string, unknown>, options?: { auth?: boolean; threadID?: string; wait?: boolean }): Promise<void>;
     executeSlackWebhook(webhookID: string, token: string, options: Record<string, unknown> & { auth?: boolean; threadID?: string }): Promise<void>;
     executeSlackWebhook(webhookID: string, token: string, options: Record<string, unknown> & { auth?: boolean; threadID?: string; wait: true }): Promise<Message<AnyGuildTextableChannel>>;
     executeWebhook(webhookID: string, token: string, options: WebhookPayload & { wait: true }): Promise<Message<AnyGuildTextableChannel>>;
