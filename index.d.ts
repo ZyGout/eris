@@ -50,6 +50,10 @@ declare namespace Eris {
   type AutoModerationEventType = Constants["AutoModerationEventTypes"][keyof Constants["AutoModerationEventTypes"]];
   type AutoModerationKeywordPresetType = Constants["AutoModerationKeywordPresetTypes"][keyof Constants["AutoModerationKeywordPresetTypes"]];
   type AutoModerationTriggerType = Constants["AutoModerationTriggerTypes"][keyof Constants["AutoModerationTriggerTypes"]];
+  /** @deprecated Use `AutoModerationCreateOptions` */
+  type CreateAutoModerationRuleOptions = AutoModerationCreateOptions;
+  /** @deprecated Use `AutoModerationEditOptions` */
+  type EditAutoModerationRuleOptions = AutoModerationEditOptions<AutoModerationTriggerType>;
 
   // Cache
   interface Uncached { id: string }
@@ -2019,6 +2023,8 @@ declare namespace Eris {
     options: StringSelectOptions[];
     type: Constants["ComponentTypes"]["STRING_SELECT"];
   }
+  /** @deprecated Use `StringSelectOptions` */
+  type SelectMenuOptions = StringSelectOptions;
   interface StringSelectOptions {
     default?: boolean;
     description?: string;
