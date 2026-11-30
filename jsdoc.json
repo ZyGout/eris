@@ -1,17 +1,57 @@
 {
   "source": {
-    "include": ["lib", "README.md"],
+    "include": ["lib"],
     "includePattern": "[.]js$"
   },
   "plugins": ["plugins/markdown"],
+  "templates": {
+    "default": {
+      "staticFiles": {
+        "include": ["docs-theme/static"]
+      }
+    }
+  },
   "opts": {
     "destination": "docs",
     "recurse": true,
     "template": "node_modules/clean-jsdoc-theme",
+    "docs": "pages",
     "siteName": "Eris",
     "basePath": "/eris/",
     "siteUrl": "https://zygout.github.io/eris/",
     "llmsTxt": true,
+    "favicon": "docs-theme/favicon.svg",
+    "customCssFile": "docs-theme/site.css",
+    "customJsFile": "docs-theme/site.js",
+    "fonts": {
+      "heading": "Source Serif 4",
+      "body": "Inter"
+    },
+    "colors": {
+      "bg": "oklch(0.992 0.006 85)",
+      "bgMuted": "oklch(0.962 0.012 85)",
+      "fg": "oklch(0.32 0.012 60)",
+      "fgMuted": "oklch(0.5 0.012 60)",
+      "accent": "oklch(0.3 0.03 55)",
+      "accentFg": "oklch(0.98 0.01 85)",
+      "border": "oklch(0.91 0.014 85)"
+    },
+    "darkColors": {
+      "bg": "oklch(0.16 0.008 60)",
+      "bgMuted": "oklch(0.21 0.01 60)",
+      "fg": "oklch(0.87 0.008 80)",
+      "fgMuted": "oklch(0.66 0.01 75)",
+      "accent": "oklch(0.83 0.14 82)",
+      "accentFg": "oklch(0.2 0.03 60)",
+      "border": "oklch(0.27 0.01 60)"
+    },
+    "sectionOrder": ["Guides", "Reference", "Core", "Guilds", "Channels", "Messages and users", "Interactions", "Voice", "Monetization", "Social SDK", "Prefix commands", "Utilities"],
+    "meta": [
+      { "name": "theme-color", "content": "#E9B13A" },
+      { "property": "og:site_name", "content": "Eris" },
+      { "property": "og:type", "content": "website" },
+      { "property": "og:description", "content": "A Node.js library for Discord bots, kept up to date with the whole Discord API." }
+    ],
     "footer": "Eris, a maintained fork of <a href=\"https://github.com/abalabahaha/eris\">abalabahaha/eris</a> · <a href=\"https://github.com/ZyGout/eris\">GitHub</a> · <a href=\"https://npmjs.com/package/@zygout/eris\">npm</a> · MIT License"
   }
 }
