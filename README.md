@@ -56,16 +56,16 @@ bot.on("messageCreate", (msg) => { // When a message is created
 bot.connect(); // Get the bot to connect to Discord
 ```
 
-More examples can be found in [the examples folder](examples).
+More examples can be found in [the examples folder](https://github.com/ZyGout/eris/tree/dev/examples).
 
 Useful Links
 ------------
 
-- [The Eris docs](https://abal.moe/Eris/docs) have more details and documentation.
+- [The Eris docs](https://zygout.github.io/eris/) list every class, method, property and event.
 - [The GitHub repo](https://github.com/ZyGout/eris) is where development happens. Report bugs in its [issues](https://github.com/ZyGout/eris/issues).
 - [The NPM package webpage](https://npmjs.com/package/@zygout/eris) is the webpage for the NPM package.
 
 License
 -------
 
-Refer to the [LICENSE](LICENSE) file.
+Refer to the [LICENSE](https://github.com/ZyGout/eris/blob/dev/LICENSE) file.
