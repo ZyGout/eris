@@ -52,6 +52,11 @@ export default interface Constants {
     ENABLED:             2;
     DISABLED_BY_DISCORD: 3;
   };
+  ApplicationExplicitContentFilterTypes: {
+    INHERIT: 0;
+    ALWAYS:  1;
+  };
+
   ApplicationFlags: {
     APPLICATION_AUTO_MODERATION_RULE_CREATE_BADGE: 64;
     GATEWAY_PRESENCE:                              4096;
@@ -170,6 +175,8 @@ export default interface Constants {
     GUILD_HOME_FEATURE_ITEM: 171;
     GUILD_HOME_REMOVE_ITEM:  172;
 
+    HARMFUL_LINKS_BLOCKED_MESSAGE: 180;
+
     HOME_SETTINGS_CREATE: 190;
     HOME_SETTINGS_UPDATE: 191;
 
@@ -177,6 +184,12 @@ export default interface Constants {
     /** @deprecated */
     VOICE_CHANNEL_STATUS_UPDATE: 192;
     VOICE_CHANNEL_STATUS_DELETE: 193;
+
+    GUILD_SCHEDULED_EVENT_EXCEPTION_CREATE: 200;
+    GUILD_SCHEDULED_EVENT_EXCEPTION_UPDATE: 201;
+    GUILD_SCHEDULED_EVENT_EXCEPTION_DELETE: 202;
+
+    GUILD_PROFILE_UPDATE: 211;
   };
   AutoModerationActionTypes: {
     BLOCK_MESSAGE:            1;
@@ -312,7 +325,20 @@ export default interface Constants {
     USER_GIFT:                6;
     PREMIUM_PURCHASE:         7;
     APPLICATION_SUBSCRIPTION: 8;
+    // Unknown 9
+    QUEST_REWARD:             10;
   };
+  EntitlementFulfillmentStatuses: {
+    UNKNOWN:                0;
+    FULFILLMENT_NOT_NEEDED: 1;
+    FULFILLMENT_NEEDED:     2;
+    FULFILLED:              3;
+    FULFILLMENT_FAILED:     4;
+    UNFULFILLMENT_NEEDED:   5;
+    UNFULFILLED:            6;
+    UNFULFILLMENT_FAILED:   7;
+  };
+
   EntryPointCommandHandlerTypes: {
     APP_HANDLER:             1;
     DISCORD_LAUNCH_ACTIVITY: 2;
@@ -367,6 +393,7 @@ export default interface Constants {
     "MORE_SOUNDBOARD",
     "MORE_STICKERS",
     "NEWS",
+    "OFFICIAL_GAME_GUILD",
     "PARTNERED",
     "PREVIEW_ENABLED",
     "PRUNE_REQUIRES_ADMIN",
@@ -405,7 +432,22 @@ export default interface Constants {
     MULTIPLE_CHOICE: 0;
     DROPDOWN:        1;
   };
+  GuildJoinRequestStatuses: {
+    STARTED:   "STARTED";
+    SUBMITTED: "SUBMITTED";
+    REJECTED:  "REJECTED";
+    APPROVED:  "APPROVED";
+  };
+
+  GuildMemberVerificationFormFieldTypes: {
+    TERMS:           "TERMS";
+    TEXT_INPUT:      "TEXT_INPUT";
+    PARAGRAPH:       "PARAGRAPH";
+    MULTIPLE_CHOICE: "MULTIPLE_CHOICE";
+  };
+
   GuildScheduledEventEntityTypes: {
+    NONE:           0;
     STAGE_INSTANCE: 1;
     VOICE:          2;
     EXTERNAL:       3;
@@ -449,6 +491,11 @@ export default interface Constants {
     COMPLETED: 3;
     CANCELED:  4;
   };
+  GuildScheduledEventUserResponses: {
+    UNINTERESTED: 0;
+    INTERESTED:   1;
+  };
+
   GuildWidgetStyles: {
     SHIELD:   "shield";
     BANNER_1: "banner1";
@@ -513,6 +560,7 @@ export default interface Constants {
     PREMIUM_REQUIRED:                        10;
     // Unknown 11
     LAUNCH_ACTIVITY:                         12;
+    SOCIAL_LAYER_SKU_PURCHASE_ELIGIBILITY:   13;
   };
   InteractionContextTypes: {
     GUILD:           0;
@@ -520,18 +568,20 @@ export default interface Constants {
     PRIVATE_CHANNEL: 2;
   };
   InteractionTypes: {
-    PING:                             1;
-    APPLICATION_COMMAND:              2;
-    MESSAGE_COMPONENT:                3;
-    APPLICATION_COMMAND_AUTOCOMPLETE: 4;
-    MODAL_SUBMIT:                     5;
+    PING:                                  1;
+    APPLICATION_COMMAND:                   2;
+    MESSAGE_COMPONENT:                     3;
+    APPLICATION_COMMAND_AUTOCOMPLETE:      4;
+    MODAL_SUBMIT:                          5;
+    SOCIAL_LAYER_SKU_PURCHASE_ELIGIBILITY: 6;
   };
   InviteFlags: {
     IS_GUEST_INVITE: 1;
   };
   InviteTargetTypes: {
-    STREAM:               1;
-    EMBEDDED_APPLICATION: 2;
+    STREAM:                      1;
+    EMBEDDED_APPLICATION:        2;
+    ROLE_SUBSCRIPTIONS_PURCHASE: 3;
   };
   InviteTargetUsersJobStatus: {
     UNSPECIFIED: 0;
@@ -548,6 +598,7 @@ export default interface Constants {
     CAN_LINK_LOBBY: 1;
   };
   Locales: {
+    ARABIC:               "ar";
     BULGARIAN:            "bg";
     CZECH:                "cs";
     DANISH:               "da";
@@ -559,6 +610,7 @@ export default interface Constants {
     SPANISH_LATAM:        "es-419";
     FINNISH:              "fi";
     FRENCH:               "fr";
+    HEBREW:               "he";
     HINDI:                "hi";
     CROATIAN:             "hr";
     HUNGARIAN:            "hu";
@@ -665,7 +717,14 @@ export default interface Constants {
     PURCHASE_NOTIFICATION:                        44;
     // Unknown 45
     POLL_RESULT:                                  46;
+    // Unknown 47-54
+    HD_STREAMING_UPGRADED:                        55;
   };
+  NewMemberActionTypes: {
+    VIEW: 0;
+    TALK: 1;
+  };
+
   MessageReferenceTypes: {
     DEFAULT: 0;
     FORWARD: 1;
@@ -818,6 +877,12 @@ export default interface Constants {
     SMALL: 1;
     LARGE: 2;
   };
+  SKUPurchaseIneligibilityReasons: {
+    OTHER:                        0;
+    OWNS_SKU_OR_BUNDLE_COMPONENT: 1;
+    PLATFORM_RESTRICTION:         2;
+  };
+
   SKUFlags: {
     AVAILABLE:          4;
     GUILD_SUBSCRIPTION: 128;
@@ -838,6 +903,11 @@ export default interface Constants {
     APNG:   2;
     LOTTIE: 3;
     GIF:    4;
+  };
+  StatusDisplayTypes: {
+    NAME:    0;
+    STATE:   1;
+    DETAILS: 2;
   };
   StickerTypes: {
     STANDARD: 1;
@@ -871,6 +941,11 @@ export default interface Constants {
     "Good to see you, %user%.",
     "Yay you made it, %user%!",
   ];
+  ThreadSearchTagSettings: {
+    MATCH_ALL:  "match_all";
+    MATCH_SOME: "match_some";
+  };
+
   ThreadMemberFlags: {
     HAS_INTERACTED: 1;
     ALL_MESSAGES:   2;
