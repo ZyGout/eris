@@ -59,7 +59,7 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-require-imports": "off",
       "jsdoc/check-alignment": "error",
-      "jsdoc/check-tag-names": "error",
+      "jsdoc/check-tag-names": ["error", { definedTags: ["category"] }], // @category groups the classes in the docs sidebar
       "jsdoc/check-types": "error",
       "sort-class-members/sort-class-members": [
         "error",

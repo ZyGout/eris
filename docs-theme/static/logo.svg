@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Eris">
+  <defs>
+    <linearGradient id="gold" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FBE08A"/>
+      <stop offset="0.45" stop-color="#EBB43C"/>
+      <stop offset="1" stop-color="#B9770F"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 19C24.5 12.8 9.5 14.5 9.2 31c-.3 15.6 11.4 27 17.8 27 3 0 3.9-1.6 5-1.6s2 1.6 5 1.6c6.4 0 18.1-11.4 17.8-27C54.5 14.5 39.5 12.8 32 19z" fill="url(#gold)"/>
+  <path d="M32 19c-.4-5 .9-9.4 4.2-13" fill="none" stroke="#6B4A1F" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M35.4 12.6c3.6-6.4 10.6-7.8 15.6-5.6-3.4 6-10 8.2-15.6 5.6z" fill="#5FA052"/>
+  <ellipse cx="20.5" cy="29" rx="3.6" ry="7.5" transform="rotate(-18 20.5 29)" fill="#FFF7DB" opacity="0.55"/>
+</svg>

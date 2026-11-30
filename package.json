@@ -19,9 +19,9 @@
     "node": ">=10.4.0"
   },
   "scripts": {
-    "docs": "jsdoc -c jsdoc.json",
+    "docs": "node scripts/docs-reference.js && jsdoc -c jsdoc.json",
     "format": "eslint --fix lib examples \"*.{js,mjs,ts}\"",
-    "lint": "eslint --max-warnings 0 lib examples \"*.{js,mjs,ts}\"",
+    "lint": "eslint --max-warnings 0 lib examples scripts docs-theme \"*.{js,mjs,ts}\"",
     "typecheck": "tsc -p . --noEmit"
   },
   "repository": {
