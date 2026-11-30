@@ -1820,8 +1820,14 @@ declare namespace Eris {
     type: InteractionResponseTypes;
     withResponse?: boolean;
   }
+  type InteractionResolvedChannel = AnyChannel & {
+    /** The bot's permissions in the channel, present when the bot is in the guild */
+    appPermissions?: Permission;
+    /** The permissions of the user who triggered the interaction in the channel */
+    permissions?: Permission;
+  };
   interface InteractionResolvedData {
-    channels?: Collection<AnyChannel>;
+    channels?: Collection<InteractionResolvedChannel>;
     members?: Collection<Member>;
     roles?: Collection<Role>;
     users?: Collection<User>;
