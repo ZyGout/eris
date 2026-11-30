@@ -254,6 +254,9 @@ export default interface Constants {
     GUILD_DIRECTORY:      14;
     GUILD_FORUM:          15;
     GUILD_MEDIA:          16;
+    // Unknown 17-19
+    /** Undocumented: the "server-hub" channel of the Server Hub experiment */
+    GUILD_SERVER_HUB:     20;
   };
   ComponentTypes: {
     ACTION_ROW:         1;
