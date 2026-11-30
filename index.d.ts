@@ -283,6 +283,8 @@ declare namespace Eris {
   }
   interface ApplicationCommandOptionChoice<T extends Constants["ApplicationCommandOptionTypes"][keyof Pick<Constants["ApplicationCommandOptionTypes"], "STRING" | "INTEGER" | "NUMBER">] | unknown = unknown> {
     name: string;
+    name_localizations?: Partial<Record<LocaleStrings, string>> | null;
+    nameLocalizations?: Partial<Record<LocaleStrings, string>> | null;
     value: T extends Constants["ApplicationCommandOptionTypes"]["STRING"]
       ? string
       : T extends Constants["ApplicationCommandOptionTypes"]["NUMBER"]
@@ -1358,7 +1360,9 @@ declare namespace Eris {
   }
   interface GuildAuditLog {
     applicationCommands: ApplicationCommand<boolean>[];
+    autoModerationRules: AutoModerationRule[];
     entries: GuildAuditLogEntry[];
+    guildScheduledEvents: GuildScheduledEvent[];
     integrations: GuildIntegration[];
     threads: AnyThreadChannel[];
     users: User[];
@@ -1641,6 +1645,7 @@ declare namespace Eris {
     options: InteractionDataOptions[];
   }
   interface CommandInteractionData {
+    guild_id?: string;
     id: string;
     name: string;
     type: ApplicationCommandTypes;
@@ -1649,6 +1654,7 @@ declare namespace Eris {
     options?: InteractionDataOptions[];
   }
   interface CommandInteractionResolvedData extends InteractionResolvedData {
+    attachments?: Record<string, Attachment>;
     messages?: Collection<Message>;
   }
   interface ComponentInteractionButtonData {
@@ -1839,6 +1845,7 @@ declare namespace Eris {
   // Message
   interface ActionRow {
     components: ActionRowComponents[];
+    id?: number;
     type: Constants["ComponentTypes"]["ACTION_ROW"];
   }
   interface ModalContentActionRow {
@@ -1901,6 +1908,7 @@ declare namespace Eris {
   interface ButtonBase {
     disabled?: boolean;
     emoji?: Partial<PartialEmoji>;
+    id?: number;
     label?: string;
     type: Constants["ComponentTypes"]["BUTTON"];
   }
@@ -2053,13 +2061,17 @@ declare namespace Eris {
   interface SelectMenuBase {
     custom_id: string;
     disabled?: boolean;
+    id?: number;
     max_values?: number;
     min_values?: number;
     placeholder?: string;
+    /** Whether the select must be filled before the modal is submitted (modals only) */
+    required?: boolean;
     type: SelectMenuTypes;
   }
   interface ChannelSelectMenu extends SelectMenuBase {
     channel_types?: ChannelTypes[];
+    default_values?: SelectDefaultValues[];
     type: Constants["ComponentTypes"]["CHANNEL_SELECT"];
   }
   interface StringSelectMenu extends SelectMenuBase {
@@ -2213,6 +2225,8 @@ declare namespace Eris {
   // Presence
   interface Activity<T extends ActivityType = ActivityType> extends ActivityPartial<T> {
     application_id?: string;
+    /** The labels of the activity's buttons */
+    buttons?: string[];
     assets?: {
       large_image?: string;
       large_text?: string;
@@ -2623,6 +2637,7 @@ declare namespace Eris {
     flags?: number;
     /** Every application flag bit as a string, including bits past 30 that `flags` can't hold */
     flags_new?: string;
+    guild?: Partial<Guild>;
     guild_id?: string;
     icon: string | null;
     id: string;
@@ -3285,9 +3300,12 @@ declare namespace Eris {
     applicationID: string | null;
     approximateMemberCount?: number;
     approximatePresenceCount?: number;
+    autoModerationRules: Collection<AutoModerationRule>;
     autoRemoved?: boolean;
     banner: string | null;
     bannerURL: string | null;
+    /** The guild's discovery categories */
+    categories?: DiscoveryCategory[];
     channels: Collection<AnyGuildChannel>;
     createdAt: number;
     defaultNotifications: DefaultNotifications;
@@ -3304,6 +3322,8 @@ declare namespace Eris {
     id: string;
     incidentsData?: GuildIncidentData | null;
     joinedAt: number;
+    /** The guild's discovery keywords */
+    keywords?: string[] | null;
     large: boolean;
     maxMembers?: number;
     maxPresences?: number | null;
@@ -3505,10 +3525,12 @@ declare namespace Eris {
     enableEmoticons?: boolean;
     expireBehavior?: GuildIntegrationExpireBehavior;
     expireGracePeriod?: number;
+    guild: Guild;
     id: string;
     name: string;
     revoked?: boolean;
     roleID?: string;
+    scopes?: string[];
     subscriberCount?: number;
     syncedAt?: number;
     syncing?: boolean;
@@ -3532,6 +3554,7 @@ declare namespace Eris {
     name: string;
     splash: string | null;
     splashURL: string | null;
+    stickers: Sticker[];
     constructor(data: BaseData, client: Client);
     dynamicDiscoverySplashURL(format?: ImageFormat, size?: number): string | null;
     dynamicIconURL(format?: ImageFormat, size?: number): string | null;
@@ -3539,6 +3562,8 @@ declare namespace Eris {
   }
 
   export class GuildScheduledEvent<T extends GuildScheduledEventEntityTypes = GuildScheduledEventEntityTypes> extends Base {
+    channel: T extends Constants["GuildScheduledEventEntityTypes"]["EXTERNAL"] ? null : PossiblyUncachedSpeakableChannel;
+    /** @deprecated Never set: Eris has always stored this as `channel` */
     channelID: T extends Constants["GuildScheduledEventEntityTypes"]["EXTERNAL"] ? null : PossiblyUncachedSpeakableChannel;
     creator?: User;
     description?: string;
@@ -3548,6 +3573,7 @@ declare namespace Eris {
     guild: PossiblyUncachedGuild;
     id: string;
     image?: string;
+    imageURL: string | null;
     name: string;
     privacyLevel: GuildScheduledEventPrivacyLevel;
     recurrenceRule: GuildScheduledEventRecurrenceRule | null;
@@ -3764,6 +3790,9 @@ declare namespace Eris {
     roles?: Role[];
     /** @deprecated */
     stageInstance: CH extends StageChannel ? InviteStageInstance : null;
+    targetApplicationID?: string;
+    targetType?: InviteTargetTypes;
+    targetUser?: User;
     temporary: CT extends "withMetadata" ? boolean : null;
     type: InviteTypes;
     uses: CT extends "withMetadata" ? number : null;
@@ -4193,6 +4222,7 @@ declare namespace Eris {
     client: Client;
     discoverableDisabled: boolean;
     guild: Guild | Uncached;
+    guildScheduledEventID?: string | null;
     privacyLevel: StageInstancePrivacyLevel;
     topic: string;
     constructor(data: BaseData, client: Client);
