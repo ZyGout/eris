@@ -1,0 +1,17 @@
+{
+  "source": {
+    "include": ["lib", "README.md"],
+    "includePattern": "[.]js$"
+  },
+  "plugins": ["plugins/markdown"],
+  "opts": {
+    "destination": "docs",
+    "recurse": true,
+    "template": "node_modules/clean-jsdoc-theme",
+    "siteName": "Eris",
+    "basePath": "/eris/",
+    "siteUrl": "https://zygout.github.io/eris/",
+    "llmsTxt": true,
+    "footer": "Eris, a maintained fork of <a href=\"https://github.com/abalabahaha/eris\">abalabahaha/eris</a> · <a href=\"https://github.com/ZyGout/eris\">GitHub</a> · <a href=\"https://npmjs.com/package/@zygout/eris\">npm</a> · MIT License"
+  }
+}
