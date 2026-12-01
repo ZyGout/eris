@@ -1820,8 +1820,18 @@ declare namespace Eris {
     type: InteractionResponseTypes;
     withResponse?: boolean;
   }
+  /** A DM or group DM picked in an interaction. Discord sends no recipients, so it is a plain `Channel` */
+  interface InteractionResolvedPrivateChannel extends Channel {
+    type: PrivateChannelTypes;
+  }
+  type InteractionResolvedChannel = (AnyChannel | InteractionResolvedPrivateChannel) & {
+    /** The bot's permissions in the channel, present when the bot is in the guild */
+    appPermissions?: Permission;
+    /** The permissions of the user who triggered the interaction in the channel */
+    permissions?: Permission;
+  };
   interface InteractionResolvedData {
-    channels?: Collection<AnyChannel>;
+    channels?: Collection<InteractionResolvedChannel>;
     members?: Collection<Member>;
     roles?: Collection<Role>;
     users?: Collection<User>;
