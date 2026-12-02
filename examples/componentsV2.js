@@ -26,8 +26,8 @@ bot.on("interactionCreate", (interaction) => {
   if (interaction instanceof Eris.CommandInteraction && interaction.data.name === "profile") {
     const user = interaction.member ? interaction.member.user : interaction.user;
     return interaction.createMessage({
-      // With this flag, the message is made of components only: content and embeds are not allowed
-      flags: Constants.MessageFlags.IS_COMPONENTS_V2,
+      // A container makes this a components V2 message: Eris adds the IS_COMPONENTS_V2 flag itself,
+      // and content and embeds are not allowed
       components: [
         {
           type: Constants.ComponentTypes.CONTAINER, // A box with an accent color, like an embed
