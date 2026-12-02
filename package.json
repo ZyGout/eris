@@ -2,17 +2,21 @@
   "name": "@zygout/eris",
   "version": "0.21.0",
   "description": "A Node.js Discord library, a maintained fork of Eris",
+  "type": "commonjs",
   "main": "./index.js",
   "exports": {
-    ".": [
-      {
-        "require": "./index.js",
-        "import": "./esm.mjs"
-      },
-      "./index.js"
-    ],
-    "./*": "./*.js",
-    "./esm": "./esm.mjs"
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./esm.mjs",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./esm": {
+      "types": "./index.d.ts",
+      "default": "./esm.mjs"
+    },
+    "./package.json": "./package.json",
+    "./*": "./*.js"
   },
   "typings": "./index.d.ts",
   "engines": {
