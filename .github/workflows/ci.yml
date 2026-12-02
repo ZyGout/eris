@@ -24,4 +24,4 @@ jobs:
       - name: Load the CommonJS and ESM entries
         run: |
           node -e 'const Eris = require("./index.js"); if (typeof Eris.Client !== "function") process.exit(1)'
-          node --input-type=module -e 'import Eris, { Client } from "./esm.mjs"; if (typeof Eris !== "function" || typeof Client !== "function") process.exit(1)'
+          node --input-type=module -e 'import Eris, { Client } from "./esm.mjs"; if (typeof Eris !== "function" || typeof Client !== "function" || Eris.Client !== Client || Eris.Constants === undefined) process.exit(1)'
