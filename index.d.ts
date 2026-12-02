@@ -146,8 +146,10 @@ declare namespace Eris {
   // Interaction
   type AnyInteraction = PingInteraction | CommandInteraction | ComponentInteraction | AutocompleteInteraction | ModalSubmitInteraction;
   type InteractionCallbackData = InteractionAutocomplete | InteractionContent | InteractionModal;
-  type InteractionContent = Pick<WebhookPayload, "content" | "embeds" | "allowedMentions" | "tts" | "flags" | "components" | "poll">;
-  type InteractionContentEdit = Pick<WebhookPayload, "content" | "embeds" | "allowedMentions" | "components" | "poll">;
+  type InteractionContent = Pick<WebhookPayload, "allowedMentions" | "attachments" | "components" | "content" | "embed" | "embeds" | "flags" | "poll" | "tts">;
+  type InteractionContentEdit = Pick<WebhookPayloadEdit, "allowedMentions" | "attachments" | "components" | "content" | "embed" | "embeds" | "flags" | "poll">;
+  /** The message an `UPDATE_MESSAGE` response turns the original message into */
+  type InteractionContentUpdate = Omit<InteractionContent, "poll">;
   type InteractionContextTypes = Constants["InteractionContextTypes"][keyof Constants["InteractionContextTypes"]];
   type InteractionDataOptions = InteractionDataOptionsSubCommand | InteractionDataOptionsSubCommandGroup | InteractionDataOptionsWithValue;
   type InteractionDataOptionsBoolean = InteractionDataOptionWithValue<Constants["ApplicationCommandOptionTypes"]["BOOLEAN"], boolean>;
@@ -183,11 +185,18 @@ declare namespace Eris {
   type ButtonStyles = Constants["ButtonStyles"][keyof Constants["ButtonStyles"]];
   type Component = ActionRow | ActionRowComponents | ComponentsV2;
   type ComponentsV2 = Section | TextDisplay | Thumbnail | MediaGallery | File | Separator | Container;
+  /** A component that can be put in a container */
+  type ContainerComponent = ActionRow | TextDisplay | Section | MediaGallery | Separator | File;
   type ImageFormat = Constants["ImageFormats"][number];
   type LabelChildComponent = TextInput | SelectMenu | FileUpload | RadioGroup | CheckboxGroup | Checkbox;
   type MessageActivityTypes = Constants["MessageActivityTypes"][keyof Constants["MessageActivityTypes"]];
   type MessageContent = string | AdvancedMessageContent;
   type MessageContentEdit = string | AdvancedMessageContentEdit;
+  /**
+   * A component that can be at the top level of a message. Anything other than an action row makes it a components V2 message:
+   * Eris then adds the `IS_COMPONENTS_V2` flag itself, and Discord refuses `content`, `embeds`, `poll` and `stickerIDs` with it
+   */
+  type MessageComponent = ContainerComponent | Container;
   type MessageReferenceTypes = Constants["MessageReferenceTypes"][keyof Constants["MessageReferenceTypes"]];
   type ModalComponent = ModalContentActionRow | Label | TextDisplay;
   type PollLayoutTypes = Constants["PollLayoutTypes"][keyof Constants["PollLayoutTypes"]];
@@ -197,6 +206,7 @@ declare namespace Eris {
   type SelectMenuNonResolvedTypes = Constants["ComponentTypes"][keyof Pick<Constants["ComponentTypes"], "STRING_SELECT">];
   type SelectMenuResolvedTypes = Constants["ComponentTypes"][keyof Pick<Constants["ComponentTypes"], "USER_SELECT" | "ROLE_SELECT" | "MENTIONABLE_SELECT" | "CHANNEL_SELECT">];
   type SelectMenuTypes = SelectMenuNonResolvedTypes | SelectMenuResolvedTypes;
+  type SeparatorSpacingSizes = Constants["SeparatorSpacingSizes"][keyof Constants["SeparatorSpacingSizes"]];
 
   // Monetization
   type EntitlementOwnerTypes = Constants["EntitlementOwnerTypes"][keyof Constants["EntitlementOwnerTypes"]];
@@ -234,7 +244,6 @@ declare namespace Eris {
   type VoiceChannelEffectAnimationType = Constants["VoiceChannelEffectAnimationTypes"][keyof Constants["VoiceChannelEffectAnimationTypes"]];
 
   // Webhook
-  type WebhookPayloadEdit = Pick<WebhookPayload, "attachments" | "content" | "embed" | "embeds" | "file" | "allowedMentions" | "components" | "flags" | "poll" | "threadID" | "withComponents">;
   type WebhookTypes = Constants["WebhookTypes"][keyof Constants["WebhookTypes"]];
 
   // INTERFACES
@@ -1906,10 +1915,13 @@ declare namespace Eris {
     moderationMetadata?: Record<string, string> | null;
     type: number;
   }
-  interface LobbyMessageContent extends Pick<AdvancedMessageContent, "allowedMentions" | "attachments" | "components" | "content" | "embeds" | "enforceNonce" | "flags" | "nonce" | "poll" | "sharedClientTheme" | "stickerIDs" | "tts"> {
-    messageReference?: MessageReferenceReply;
-    /** Key/value pairs sent with the message to the Social SDK clients */
-    metadata?: Record<string, string>;
+  interface LobbyMessageContent {
+    /** It can't be empty */
+    content: string;
+    /** Only the flags the Social SDK can set are accepted */
+    flags?: number;
+    /** Key/value pairs sent with the message to the Social SDK clients. They are not kept on the linked channel message */
+    metadata?: Record<string, string> | null;
   }
   interface CreateOrJoinLobbyOptions {
     flags?: number | null;
@@ -2085,7 +2097,21 @@ declare namespace Eris {
     message: Message;
     timeout: NodeJS.Timer;
   }
-  interface AdvancedMessageContent extends AdvancedMessageContentEdit {
+  interface AdvancedMessageContent {
+    allowedMentions?: AllowedMentions;
+    attachments?: PartialAttachment[];
+    components?: MessageComponent[];
+    content?: string;
+    /** @deprecated */
+    embed?: EmbedOptions;
+    embeds?: EmbedOptions[];
+    enforceNonce?: boolean;
+    file?: FileContent | FileContent[];
+    /**
+     * See `Constants.MessageFlags`. Only `SUPPRESS_EMBEDS`, `SUPPRESS_NOTIFICATIONS`, `IS_VOICE_MESSAGE` and `IS_COMPONENTS_V2` can be set.
+     * `IS_COMPONENTS_V2` is added automatically when `components` holds anything other than action rows
+     */
+    flags?: number;
     messageReference?: MessageReferenceReply | MessageReferenceForward;
     /** @deprecated */
     messageReferenceID?: string;
@@ -2112,18 +2138,26 @@ declare namespace Eris {
     colors: string[];
     gradientAngle: number;
   }
+  /** Every field can be `null` to clear it. Files are added to the message: list the ones to keep in `attachments` */
   interface AdvancedMessageContentEdit {
-    allowedMentions?: AllowedMentions;
-    attachments?: PartialAttachment[];
-    components?: ActionRow[] | Component[];
-    content?: string;
+    allowedMentions?: AllowedMentions | null;
+    attachments?: PartialAttachment[] | null;
+    components?: MessageComponent[] | null;
+    content?: string | null;
     /** @deprecated */
     embed?: EmbedOptions;
-    embeds?: EmbedOptions[];
-    enforceNonce?: boolean;
+    embeds?: EmbedOptions[] | null;
     file?: FileContent | FileContent[];
-    flags?: number;
-    stickerIDs?: string[];
+    /**
+     * See `Constants.MessageFlags`. Only `SUPPRESS_EMBEDS` (set and unset) and `IS_COMPONENTS_V2` (set only, it can't be removed) can be changed.
+     * Include the flags the message already has. `IS_COMPONENTS_V2` is added automatically when `components` holds anything other than action rows.
+     * To turn a message into a components V2 message, also clear what it had: `content: null`, `embeds: []`, `poll: null` and `stickerIDs: []`
+     */
+    flags?: number | null;
+    /** Only `null`, to remove the poll when turning the message into a components V2 message */
+    poll?: null;
+    /** Only `[]`, to remove the stickers when turning the message into a components V2 message */
+    stickerIDs?: [];
   }
   interface AllowedMentions {
     everyone?: boolean;
@@ -2355,7 +2389,7 @@ declare namespace Eris {
     type: Constants["ComponentTypes"]["TEXT_DISPLAY"];
   }
   interface Thumbnail {
-    description?: string;
+    description?: string | null;
     id?: number;
     media: UnfurledMediaItem;
     spoiler?: boolean;
@@ -2367,7 +2401,7 @@ declare namespace Eris {
     type: Constants["ComponentTypes"]["MEDIA_GALLERY"];
   }
   interface MediaGalleryItem {
-    description?: string;
+    description?: string | null;
     media: UnfurledMediaItem;
     spoiler?: boolean;
   }
@@ -2382,12 +2416,12 @@ declare namespace Eris {
   interface Separator {
     divider?: boolean;
     id?: number;
-    spacing?: 1 | 2;
+    spacing?: SeparatorSpacingSizes;
     type: Constants["ComponentTypes"]["SEPARATOR"];
   }
   interface Container {
-    accent_color?: number;
-    components: (ActionRow | TextDisplay | Section | MediaGallery | Separator | File)[];
+    accent_color?: number | null;
+    components: ContainerComponent[];
     id?: number;
     spoiler?: boolean;
     type: Constants["ComponentTypes"]["CONTAINER"];
@@ -2583,7 +2617,7 @@ declare namespace Eris {
   }
   interface CreateForumThreadOptions extends CreateThreadOptions {
     appliedTags?: string[];
-    message: Omit<AdvancedMessageContent, "messageReference" | "messageReferenceID" | "tts"> & FileContent[];
+    message: Omit<AdvancedMessageContent, "enforceNonce" | "file" | "messageReference" | "messageReferenceID" | "nonce" | "poll" | "sharedClientTheme" | "tts">;
   }
   interface CreateThreadWithoutMessageOptions<T = AnyThreadChannel["type"]> extends CreateThreadOptions {
     invitable?: T extends PrivateThreadChannel["type"] ? boolean : never;
@@ -2878,12 +2912,16 @@ declare namespace Eris {
     attachments?: PartialAttachment[];
     auth?: boolean;
     avatarURL?: string;
-    components?: ActionRow[] | Component[];
+    components?: MessageComponent[];
     content?: string;
     /** @deprecated */
     embed?: EmbedOptions;
     embeds?: EmbedOptions[];
     file?: FileContent | FileContent[];
+    /**
+     * See `Constants.MessageFlags`. Only `SUPPRESS_EMBEDS`, `SUPPRESS_NOTIFICATIONS` and `IS_COMPONENTS_V2` can be set, plus `EPHEMERAL` for interaction followups.
+     * `IS_COMPONENTS_V2` is added automatically when `components` holds anything other than action rows
+     */
     flags?: number;
     poll?: PollCreateOptions;
     threadID?: string;
@@ -2892,6 +2930,28 @@ declare namespace Eris {
     tts?: boolean;
     username?: string;
     wait?: boolean;
+    /** Sends `components` through a webhook that isn't owned by an application */
+    withComponents?: boolean;
+  }
+  /** Every field can be `null` to clear it. Files are added to the message: list the ones to keep in `attachments` */
+  interface WebhookPayloadEdit {
+    allowedMentions?: AllowedMentions | null;
+    attachments?: PartialAttachment[] | null;
+    components?: MessageComponent[] | null;
+    content?: string | null;
+    /** @deprecated */
+    embed?: EmbedOptions;
+    embeds?: EmbedOptions[] | null;
+    file?: FileContent | FileContent[];
+    /**
+     * See `Constants.MessageFlags`. Only `SUPPRESS_EMBEDS` (set and unset) and `IS_COMPONENTS_V2` (set only, it can't be removed) can be changed.
+     * `IS_COMPONENTS_V2` is added automatically when `components` holds anything other than action rows.
+     * To turn a message into a components V2 message, also set what it had to `null`: `content`, `embeds` and `poll`
+     */
+    flags?: number | null;
+    /** A poll can only be added when editing a deferred interaction response */
+    poll?: PollCreateOptions | null;
+    threadID?: string;
     /** Sends `components` through a webhook that isn't owned by an application */
     withComponents?: boolean;
   }
@@ -4045,6 +4105,7 @@ declare namespace Eris {
     createFollowup(content: string | InteractionContent, file?: FileContent | FileContent[]): Promise<Message>;
     createMessage(content: string | InteractionContent, file?: FileContent | FileContent[]): Promise<void>;
     createModal(content: InteractionModal): Promise<void>;
+    /** @arg flags Only `EPHEMERAL` is valid here: send a components V2 message afterwards with `editOriginalMessage` */
     defer(flags?: number): Promise<void>;
     deleteMessage(messageID: string): Promise<void>;
     deleteOriginalMessage(): Promise<void>;
@@ -4067,13 +4128,14 @@ declare namespace Eris {
     createFollowup(content: string | InteractionContent, file?: FileContent | FileContent[]): Promise<Message>;
     createMessage(content: string | InteractionContent, file?: FileContent | FileContent[]): Promise<void>;
     createModal(content: InteractionModal): Promise<void>;
+    /** @arg flags Only `EPHEMERAL` is valid here: send a components V2 message afterwards with `editOriginalMessage` */
     defer(flags?: number): Promise<void>;
     deferUpdate(): Promise<void>;
     deleteMessage(messageID: string): Promise<void>;
     deleteOriginalMessage(): Promise<void>;
     editMessage(messageID: string, content: string | InteractionContentEdit, file?: FileContent | FileContent[]): Promise<Message<T>>;
     editOriginalMessage(content: string | InteractionContentEdit, file?: FileContent | FileContent[]): Promise<Message<T>>;
-    editParent(content: Omit<InteractionContentEdit, "poll">, file?: FileContent | FileContent[]): Promise<void>;
+    editParent(content: string | InteractionContentUpdate, file?: FileContent | FileContent[]): Promise<void>;
     getOriginalMessage(): Promise<Message<T>>;
     launchActivity(): Promise<InteractionCallbackResponse>;
   }
@@ -4090,13 +4152,14 @@ declare namespace Eris {
     acknowledge(data: InteractionOptions): Promise<void>;
     createFollowup(content: string | InteractionContent, file?: FileContent | FileContent[]): Promise<Message>;
     createMessage(content: string | InteractionContent, file?: FileContent | FileContent[]): Promise<void>;
+    /** @arg flags Only `EPHEMERAL` is valid here: send a components V2 message afterwards with `editOriginalMessage` */
     defer(flags?: number): Promise<void>;
     deferUpdate(): Promise<void>;
     deleteMessage(messageID: string): Promise<void>;
     deleteOriginalMessage(): Promise<void>;
     editMessage(messageID: string, content: string | InteractionContentEdit, file?: FileContent | FileContent[]): Promise<Message<T>>;
     editOriginalMessage(content: string | InteractionContentEdit, file?: FileContent | FileContent[]): Promise<Message<T>>;
-    editParent(content: Omit<InteractionContentEdit, "poll">, file?: FileContent | FileContent[]): Promise<void>;
+    editParent(content: string | InteractionContentUpdate, file?: FileContent | FileContent[]): Promise<void>;
     getOriginalMessage(): Promise<Message<T>>;
     launchActivity(): Promise<InteractionCallbackResponse>;
     pong(): Promise<void>;
@@ -4245,7 +4308,7 @@ declare namespace Eris {
     /** @deprecated */
     cleanContent: string;
     command?: Command;
-    components?: ActionRow[];
+    components?: MessageComponent[];
     content: string;
     createdAt: number;
     editedTimestamp?: number;
@@ -4316,13 +4379,14 @@ declare namespace Eris {
     acknowledge(): Promise<void>;
     createFollowup(content: string | InteractionContent, file?: FileContent | FileContent[]): Promise<Message>;
     createMessage(content: string | InteractionContent, file?: FileContent | FileContent[]): Promise<void>;
+    /** @arg flags Only `EPHEMERAL` is valid here: send a components V2 message afterwards with `editOriginalMessage` */
     defer(flags?: number): Promise<void>;
     deferUpdate(): Promise<void>;
     deleteMessage(messageID: string): Promise<void>;
     deleteOriginalMessage(): Promise<void>;
     editMessage(messageID: string, content: string | InteractionContentEdit, file?: FileContent | FileContent[]): Promise<Message>;
     editOriginalMessage(content: string | InteractionContentEdit, file?: FileContent | FileContent[]): Promise<Message>;
-    editParent(content: Omit<InteractionContentEdit, "poll">, file?: FileContent | FileContent[]): Promise<void>;
+    editParent(content: string | InteractionContentUpdate, file?: FileContent | FileContent[]): Promise<void>;
     getOriginalMessage(): Promise<Message>;
     launchActivity(): Promise<InteractionCallbackResponse>;
   }

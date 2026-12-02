@@ -123,11 +123,10 @@ Modals can also hold text displays, select menus, file uploads, radio groups and
 
 ## Components V2
 
-With the `IS_COMPONENTS_V2` flag, a message is made of components only: no `content` and no `embeds`. You get containers, sections, text, images, files and separators to lay out rich messages:
+A components V2 message is made of components only: no `content`, `embeds`, `poll` or stickers. You get containers, sections, text, images, files and separators to lay out rich messages. Discord needs the `IS_COMPONENTS_V2` flag on it, and Eris adds that flag for you as soon as a top-level component is anything other than an action row, on every method that sends or edits a message:
 
 ```js
 await bot.createMessage(channelID, {
-  flags: Constants.MessageFlags.IS_COMPONENTS_V2,
   components: [{
     type: Constants.ComponentTypes.CONTAINER,
     accent_color: 0xE9B13A,
@@ -146,5 +145,21 @@ await bot.createMessage(channelID, {
   }],
 });
 ```
+
+Set `flags: Constants.MessageFlags.IS_COMPONENTS_V2` yourself only for a components V2 message made of action rows alone, since Eris can't tell it apart from a classic message. Images and files sent with the message are shown only where a component points to them with `attachment://<file name>`.
+
+### Editing a message into components V2
+
+An edit can add the `IS_COMPONENTS_V2` flag but never remove it. When you turn a classic message into a components V2 message, also clear what it had, or Discord refuses the edit:
+
+```js
+await bot.editMessage(channelID, messageID, {
+  content: null,
+  embeds: [],
+  components: [{ type: Constants.ComponentTypes.TEXT_DISPLAY, content: "Poll closed, thanks for voting!" }],
+});
+```
+
+On the same message, `SUPPRESS_EMBEDS` is the only other flag an edit can change, and it can be both set and unset.
 
 The full example, with a modal, is in [`examples/componentsV2.js`](https://github.com/ZyGout/eris/blob/dev/examples/componentsV2.js). Discord's [component reference](https://discord.com/developers/docs/components/reference) lists every component and its fields.
