@@ -3061,7 +3061,7 @@ declare namespace Eris {
     edit(options: ApplicationCommandEditOptions<T, U>): Promise<ApplicationCommand<T, U>>;
   }
 
-  class Base implements SimpleJSON {
+  export class Base implements SimpleJSON {
     createdAt: number;
     id: string;
     constructor(id: string);

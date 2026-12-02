@@ -1,14 +1,15 @@
 import Eris from "./index.js";
 
-export default function (token, options) {
-  return new Eris.Client(token, options);
-}
+// The default export is the CommonJS export itself: a function that creates a Client, with every class and constant as a property
+export default Eris;
 
 export const {
-  AutoModerationRule,
   ApplicationCommand,
   AutocompleteInteraction,
+  AutoModerationRule,
   Base,
+  BrowserWebSocket,
+  BrowserWebSocketError,
   Bucket,
   CategoryChannel,
   Channel,
@@ -27,11 +28,13 @@ export const {
   ForumChannel,
   GroupChannel,
   Guild,
+  GuildAuditLogEntry,
   GuildChannel,
   GuildIntegration,
   GuildPreview,
   GuildScheduledEvent,
   GuildTemplate,
+  GuildTextableChannel,
   Interaction,
   Invite,
   Lobby,
@@ -45,6 +48,7 @@ export const {
   Permission,
   PermissionOverwrite,
   PingInteraction,
+  Piper,
   PrivateChannel,
   PrivateThreadChannel,
   PublicThreadChannel,
@@ -52,6 +56,7 @@ export const {
   Role,
   SequentialBucket,
   Shard,
+  ShardManager,
   SharedStream,
   SKU,
   SoundboardSound,
@@ -68,5 +73,6 @@ export const {
   VoiceChannel,
   VoiceConnection,
   VoiceConnectionManager,
+  VoiceDataStream,
   VoiceState,
 } = Eris;
