@@ -57,6 +57,8 @@ Each process only caches the servers of its shards. To get data from the others,
 
 When a shard loses its connection, Eris resumes the session, so no event is lost. If that fails, it opens a new session. Set `autoreconnect: false` to handle reconnection yourself.
 
+If Discord cannot be reached when you call `bot.connect()`, Eris keeps asking for the gateway until it can. `bot.disconnect()` stops all of it: a `connect()` still waiting rejects with "Connection cancelled by disconnect()" and spawns no shard, and a shard waiting to reconnect stays disconnected. With `bot.disconnect({ reconnect: "auto" })`, they keep going instead.
+
 ## Large servers
 
 Discord does not send the full member list of large servers. To get every member, set `getAllUsers: true` with the `guildMembers` intent. Startup then takes longer, since each shard downloads the member lists. To fetch the members of one server when you need them, use `guild.fetchMembers()` instead.
